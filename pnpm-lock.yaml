@@ -179,8 +179,8 @@ importers:
         specifier: https://github.com/whispay-research/canon/releases/download/v0.1.0/whispay-canon-0.1.0.tgz
         version: https://github.com/whispay-research/canon/releases/download/v0.1.0/whispay-canon-0.1.0.tgz(typescript@5.9.3)(zod@4.6.7)
       whispay-nocturne:
-        specifier: https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz
-        version: https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz(typescript@5.9.3)(zod@4.6.7)
+        specifier: https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz
+        version: https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz(typescript@5.9.3)(zod@4.6.7)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -663,6 +663,11 @@ packages:
   whispay-nocturne@https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz:
     resolution: {integrity: sha512-3GrGOnvabHXkjJLMOj3vPJJ89l4octWKeRz5I6b+o7Bds9xVbQkJWJJpHgJ4hMY8fVjpkTripiYSy5e8QUELNQ==, tarball: https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz}
     version: 0.1.0
+    engines: {node: '>=22.18'}
+
+  whispay-nocturne@https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz:
+    resolution: {integrity: sha512-1Cm+nJFmJ7MXedamDybdLVOG/Fm6Q3Og8Xmhr4AgiTInSkWxo94Bd9KuRVu3ikl7qjXoJ5yXrgZsK+59199tGQ==, tarball: https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz}
+    version: 0.6.0
     engines: {node: '>=22.18'}
 
   wrappy@1.0.2:
@@ -1198,6 +1203,21 @@ snapshots:
       - zod
 
   whispay-nocturne@https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz(typescript@5.9.3)(zod@4.6.7):
+    dependencies:
+      '@noble/ciphers': 2.5.0
+      '@noble/curves': 2.5.2
+      '@noble/hashes': 2.5.1
+      '@noble/post-quantum': 0.8.1
+      viem: 2.58.14(typescript@5.9.3)(zod@4.6.7)
+    transitivePeerDependencies:
+      - bufferutil
+      - fastslhdsa
+      - mppx
+      - typescript
+      - utf-8-validate
+      - zod
+
+  whispay-nocturne@https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz(typescript@5.9.3)(zod@4.6.7):
     dependencies:
       '@noble/ciphers': 2.5.0
       '@noble/curves': 2.5.2

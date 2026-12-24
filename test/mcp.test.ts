@@ -16,7 +16,7 @@ const open = async (url: string) => {
 
 test("no tool asks for a key, and only one tool writes", async () => {
   const { c } = await open("http://127.0.0.1:1"), { tools } = await c.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["add_to_index", "check_address", "find_whispay_address", "prepare_eth_payment", "read_payment", "verify_proof"]);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["add_to_index", "check_address", "find_whispay_address", "make_payment_request", "prepare_eth_payment", "read_payment", "read_payment_request", "verify_proof"]);
   assert.deepEqual(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name), ["add_to_index"]);
   assert.doesNotMatch(JSON.stringify(tools.map((t) => t.inputSchema)), /key|seed|secret/i);
 });
@@ -37,4 +37,10 @@ test("bad input gives an error, not a payment", async () => {
     assert.ok((await call("verify_proof", { proof: "{}" })).error);
     assert.ok((await call("read_payment", { tx: "0x12" })).error);
   } finally { n.close(); }
+});
+test("a payment request gives the same values back", async () => {
+  const { call } = await open("http://127.0.0.1:1"), r = { address: me.address, asset: "USDG", amount: "25.5", memo: "Invoice 12" };
+  const { link } = (await call("make_payment_request", r)).data;
+  assert.deepEqual((await call("read_payment_request", { link })).data, r);
+  assert.ok((await call("make_payment_request", { address: me.address, amount: "1" })).error); assert.ok((await call("read_payment_request", { link: "https://example.com" })).error);
 });

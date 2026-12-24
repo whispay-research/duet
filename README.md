@@ -15,7 +15,7 @@ Add this to the MCP settings of your client:
   "mcpServers": {
     "whispay": {
       "command": "npx",
-      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.1.0/whispay-duet-0.1.0.tgz"]
+      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.2.0/whispay-duet-0.2.0.tgz"]
     }
   }
 }
@@ -28,6 +28,8 @@ Add this to the MCP settings of your client:
 | `check_address` | Shows what an address shows to everyone |
 | `find_whispay_address` | Reads the Whispay address of a 0x address from the ERC-6538 registry |
 | `prepare_eth_payment` | Builds an unsigned private ETH payment |
+| `make_payment_request` | Makes a payment request link |
+| `read_payment_request` | Reads a payment request link |
 | `read_payment` | Lists the Whispay payments in one transaction. The memo stays sealed |
 | `verify_proof` | Checks a payment proof against the chain |
 | `add_to_index` | Adds the hash of a sent payment to the public index |
