@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.0
+
+Adds `WHISPAY_MAX_ETH` and `WHISPAY_MAX_USDG`. The server refuses to prepare a larger amount. A wrong limit stops the server.
+
 ## v0.4.0
 
 Adds `payment_status`. It shows if a transaction is pending, successful, failed or not found, and its confirmations.

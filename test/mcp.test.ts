@@ -5,13 +5,13 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { decodeFunctionData, encodeAbiParameters, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { abi, MULTICALL3, prove, unseal } from "whispay-nocturne";
-import { server } from "../src/server.ts";
+import { server, type Limits } from "../src/server.ts";
 import { node } from "./node.ts";
 import { me, payment, TX } from "./payment.ts";
 
-const open = async (url: string) => {
+const open = async (url: string, limits?: Limits) => {
   const [a, b] = InMemoryTransport.createLinkedPair(), c = new Client({ name: "test", version: "1" });
-  await Promise.all([server(url, url).connect(a), c.connect(b)]);
+  await Promise.all([server(url, url, limits).connect(a), c.connect(b)]);
   return { c, call: async (name: string, args: Record<string, unknown>) => { const r = (await c.callTool({ name, arguments: args })) as { isError?: boolean; content: { text: string }[] }; return { error: !!r.isError, text: r.content[0].text, get data() { return JSON.parse(r.content[0].text); } }; } };
 };
 
@@ -63,4 +63,10 @@ test("shows the status of a transaction, and a node failure stays an error", asy
   assert.equal((await status({ eth_getTransactionReceipt: null })).data.status, "pending");
   assert.equal((await status({ eth_getTransactionReceipt: null, eth_getTransactionByHash: null })).data.status, "not_found");
   assert.ok((await status({ eth_getTransactionReceipt: undefined })).error);
+});
+test("an amount above the limit is refused, and a wrong limit stops the server", async () => {
+  const { call } = await open("http://127.0.0.1:1", { ETH: "0.05", USDG: "100" }), to = me.address, from = MULTICALL3;
+  assert.ok(!(await call("prepare_eth_payment", { to, amount: "0.05" })).error); assert.match((await call("prepare_eth_payment", { to, amount: "0.050000000000000001" })).text, /limit of 0.05 ETH/);
+  assert.ok(!(await call("prepare_usdg_payment", { from, to, amount: "100" })).error); assert.match((await call("prepare_usdg_payment", { from, to, amount: "100.000001" })).text, /limit of 100 USDG/);
+  for (const bad of ["", "ten", "-1", "1e3", "0.0000001"]) assert.throws(() => server("http://127.0.0.1:1", "", { USDG: bad }), /limit is not/, bad);
 });

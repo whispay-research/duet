@@ -15,7 +15,7 @@ Add this to the MCP settings of your client:
   "mcpServers": {
     "whispay": {
       "command": "npx",
-      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.4.0/whispay-duet-0.4.0.tgz"]
+      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.5.0/whispay-duet-0.5.0.tgz"]
     }
   }
 }
@@ -41,6 +41,7 @@ Add this to the MCP settings of your client:
 
 - `WHISPAY_RPC_URL`: your own node. The default is a public node.
 - `WHISPAY_INDEX`: a different payment index. The default is `https://dapp.whispay.xyz`.
+- `WHISPAY_MAX_ETH` and `WHISPAY_MAX_USDG`: the largest amount that the server prepares in one call. There is no limit by default. The agent cannot change a limit, but it can prepare more than one payment.
 
 ## Limits
 

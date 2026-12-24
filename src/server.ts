@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { createPublicClient, getAddress, http, isAddress, recoverTypedDataAddress, toHex, type Hex } from "viem";
-import { abi, CHAIN_ID, isTx, parseAddress, parseRequest, paymentsIn, paymentTx, REGISTRY, requestLink, SCHEME_ID, seal, usdgAuthorization } from "whispay-nocturne";
+import { createPublicClient, getAddress, http, isAddress, recoverTypedDataAddress, parseUnits, toHex, type Hex } from "viem";
+import { abi, CHAIN_ID, cleanAmount, DECIMALS, isTx, parseAddress, parseRequest, paymentsIn, paymentTx, REGISTRY, requestLink, SCHEME_ID, seal, units, usdgAuthorization, type Asset } from "whispay-nocturne";
 import { report } from "whispay-aria";
 import { checkProof } from "whispay-canon";
 import { z } from "zod";
@@ -8,9 +8,11 @@ import { z } from "zod";
 export const RPC = "https://robinhood.drpc.org", INDEX = "https://dapp.whispay.xyz";
 const read = { readOnlyHint: true, openWorldHint: true };
 
+/** The largest amount of each asset that the server prepares in one call. */
+export type Limits = Partial<Record<Asset, string>>;
 /** No tool takes a private key or a recovery key, and no tool signs or sends a payment. */
-export function server(rpc = RPC, index = INDEX) {
-  const s = new McpServer({ name: "whispay-duet", version: "0.4.0" }), client = createPublicClient({ transport: http(rpc) });
+export function server(rpc = RPC, index = INDEX, limits: Limits = {}) {
+  const s = new McpServer({ name: "whispay-duet", version: "0.5.0" }), client = createPublicClient({ transport: http(rpc) });
   const json = (x: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(x, null, 2) }] });
   const onChain = async () => { const id = await client.getChainId(); if (id !== CHAIN_ID) throw new Error(`The node is on chain ${id}, not on Robinhood Chain (${CHAIN_ID}).`); };
   const lookup = async (a: Hex) => { await onChain(); const raw = await client.readContract({ address: REGISTRY, abi, functionName: "stealthMetaAddressOf", args: [a, SCHEME_ID] }); return raw === "0x" ? null : parseAddress(raw).text; };
@@ -18,6 +20,16 @@ export function server(rpc = RPC, index = INDEX) {
     const address = isAddress(to, { strict: false }) ? await lookup(to) : to;
     if (!address) throw new Error("This 0x address has no Whispay address in the registry. Ask the receiver for a whisp1 address.");
     return address;
+  };
+  const max = Object.fromEntries(Object.entries(limits).filter(([, v]) => v !== undefined).map(([a, v]) => {
+    const clean = cleanAmount(v), asset = a as Asset;
+    // A wrong limit must stop the server. It must not mean "no limit".
+    if (!clean || (clean.split(".")[1]?.length ?? 0) > DECIMALS[asset]) throw new Error(`The ${asset} limit is not a correct amount.`);
+    return [asset, parseUnits(clean, DECIMALS[asset])];
+  })) as Partial<Record<Asset, bigint>>;
+  const within = (asset: Asset, ...payments: ReturnType<typeof seal>[]) => {
+    const total = payments.reduce((sum, p) => sum + units(p.note), 0n), top = max[asset];
+    if (top !== undefined && total > top) throw new Error(`The amount is above the limit of ${limits[asset]} ${asset}. The owner of this server set the limit.`);
   };
   const unsigned = (t: { to: Hex; value: bigint; data: Hex }) => ({ chainId: CHAIN_ID, to: t.to, value: toHex(t.value), data: t.data });
   const next = "Sign and send the transaction. Then call add_to_index with its hash, so the app of the receiver can find the payment. Call payment_status to see the result.";
@@ -34,6 +46,7 @@ export function server(rpc = RPC, index = INDEX) {
     inputSchema: { to: z.string().describe("whisp1… address, or a 0x address with a registered Whispay address"), amount: z.string().describe('ETH amount as text, for example "0.01"'), memo: z.string().max(140).optional().describe("Only the receiver can read it") }, annotations: read,
   }, async ({ to, amount, memo }) => {
     const p = seal(await receiver(to), "ETH", amount, memo);
+    within("ETH", p);
     return json({ transaction: unsigned(paymentTx(p)), amount: `${p.note.amount} ETH`, oneTimeAddress: p.stealth, next });
   });
 
@@ -42,6 +55,7 @@ export function server(rpc = RPC, index = INDEX) {
     inputSchema: { from: z.string().refine((a) => isAddress(a, { strict: false }), "Give a full 0x address.").describe("0x address that pays. It must be a normal wallet, not a contract wallet"), to: z.string().describe("whisp1… address, or a 0x address with a registered Whispay address"), amount: z.string().describe('USDG amount as text, for example "25.5"'), memo: z.string().max(140).optional().describe("Only the receiver can read it") }, annotations: read,
   }, async ({ from, to, amount, memo }) => {
     const payment = seal(await receiver(to), "USDG", amount, memo), auth = usdgAuthorization(getAddress(from), payment), { message: m } = auth;
+    within("USDG", payment);
     for (const [k, w] of waiting) if (Number(w.auth.message.validBefore) * 1000 <= Date.now()) waiting.delete(k);
     waiting.set(payment.commitment, { payment, auth });
     const EIP712Domain = [{ name: "name", type: "string" }, { name: "version", type: "string" }, { name: "chainId", type: "uint256" }, { name: "verifyingContract", type: "address" }];
