@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { encodeAbiParameters, type Hex } from "viem";
+import { MULTICALL3, prove, unseal } from "whispay-nocturne";
+import { server } from "../src/server.ts";
+import { node } from "./node.ts";
+import { me, payment, TX } from "./payment.ts";
+
+const open = async (url: string) => {
+  const [a, b] = InMemoryTransport.createLinkedPair(), c = new Client({ name: "test", version: "1" });
+  await Promise.all([server(url, url).connect(a), c.connect(b)]);
+  return { c, call: async (name: string, args: Record<string, unknown>) => { const r = (await c.callTool({ name, arguments: args })) as { isError?: boolean; content: { text: string }[] }; return { error: !!r.isError, text: r.content[0].text, get data() { return JSON.parse(r.content[0].text); } }; } };
+};
+
+test("no tool asks for a key, and only one tool writes", async () => {
+  const { c } = await open("http://127.0.0.1:1"), { tools } = await c.listTools();
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["add_to_index", "check_address", "find_whispay_address", "prepare_eth_payment", "read_payment", "verify_proof"]);
+  assert.deepEqual(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name), ["add_to_index"]);
+  assert.doesNotMatch(JSON.stringify(tools.map((t) => t.inputSchema)), /key|seed|secret/i);
+});
+test("prepares an ETH payment, reads it and checks its proof", async () => {
+  const x = payment(), n = await node({ ...x.answers, eth_call: encodeAbiParameters([{ type: "bytes" }], [me.raw as Hex]) }), { call } = await open(n.url);
+  try {
+    const pay = (await call("prepare_eth_payment", { to: me.address, amount: "0.01" })).data;
+    assert.equal(pay.transaction.to, MULTICALL3); assert.equal(BigInt(pay.transaction.value), 10n ** 16n); assert.equal(pay.transaction.chainId, 4663);
+    assert.equal((await call("find_whispay_address", { address: MULTICALL3 })).data.whispay, me.address);
+    assert.deepEqual((await call("read_payment", { tx: TX })).data.payments, [{ oneTimeAddress: x.p.stealth, usdg: "0", eth: "0.01" }]);
+    assert.equal((await call("verify_proof", { proof: JSON.stringify(prove(me, unseal(me, x.p)!, TX, "Auditor")) })).data.valid, true);
+  } finally { n.close(); }
+});
+test("bad input gives an error, not a payment", async () => {
+  const n = await node({ eth_chainId: "0x1237", eth_call: encodeAbiParameters([{ type: "bytes" }], ["0x"]) }), { call } = await open(n.url);
+  try {
+    for (const args of [{ to: "whisp1abc", amount: "1" }, { to: me.address, amount: "0" }, { to: me.address, amount: "1e3" }, { to: MULTICALL3, amount: "1" }]) assert.ok((await call("prepare_eth_payment", args)).error, JSON.stringify(args));
+    assert.ok((await call("verify_proof", { proof: "{}" })).error);
+    assert.ok((await call("read_payment", { tx: "0x12" })).error);
+  } finally { n.close(); }
+});

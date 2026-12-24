@@ -1,0 +1,3 @@
+packages: ["."]
+# whispay-canon gets whispay-nocturne from a release file, not from a registry.
+blockExoticSubdeps: false

@@ -1,0 +1,36 @@
+{
+  "name": "whispay-duet",
+  "version": "0.1.0",
+  "description": "Private payment tools for AI agents on Robinhood Chain.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "repository": "github:whispay-research/duet",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "whispay-duet": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "viem": "2.58.14",
+    "whispay-nocturne": "https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz",
+    "whispay-aria": "https://github.com/whispay-research/aria/releases/download/v0.1.0/whispay-aria-0.1.0.tgz",
+    "whispay-canon": "https://github.com/whispay-research/canon/releases/download/v0.1.0/whispay-canon-0.1.0.tgz",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}
