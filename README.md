@@ -15,7 +15,7 @@ Add this to the MCP settings of your client:
   "mcpServers": {
     "whispay": {
       "command": "npx",
-      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.3.0/whispay-duet-0.3.0.tgz"]
+      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.4.0/whispay-duet-0.4.0.tgz"]
     }
   }
 }
@@ -32,6 +32,7 @@ Add this to the MCP settings of your client:
 | `finish_usdg_payment` | Checks that signature and builds the unsigned transaction |
 | `make_payment_request` | Makes a payment request link |
 | `read_payment_request` | Reads a payment request link |
+| `payment_status` | Shows if a transaction is pending, successful or failed |
 | `read_payment` | Lists the Whispay payments in one transaction. The memo stays sealed |
 | `verify_proof` | Checks a payment proof against the chain |
 | `add_to_index` | Adds the hash of a sent payment to the public index |

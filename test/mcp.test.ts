@@ -17,7 +17,7 @@ const open = async (url: string) => {
 
 test("no tool asks for a key, and only one tool writes", async () => {
   const { c } = await open("http://127.0.0.1:1"), { tools } = await c.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["add_to_index", "check_address", "find_whispay_address", "finish_usdg_payment", "make_payment_request", "prepare_eth_payment", "prepare_usdg_payment", "read_payment", "read_payment_request", "verify_proof"]);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["add_to_index", "check_address", "find_whispay_address", "finish_usdg_payment", "make_payment_request", "payment_status", "prepare_eth_payment", "prepare_usdg_payment", "read_payment", "read_payment_request", "verify_proof"]);
   assert.deepEqual(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name), ["add_to_index"]);
   assert.doesNotMatch(JSON.stringify(tools.map((t) => t.inputSchema)), /key|seed|secret/i);
 });
@@ -55,4 +55,12 @@ test("a USDG payment needs the signature of the sender", async () => {
   const [calls] = decodeFunctionData({ abi, data: t.data }).args as unknown as [{ callData: Hex }[]], pay = decodeFunctionData({ abi, data: calls[0].callData });
   assert.equal(pay.functionName, "transferWithAuthorization"); assert.deepEqual(pay.args!.slice(0, 3), [alice.address, step.oneTimeAddress, 25_500_000n]);
   assert.match((await call("finish_usdg_payment", { id: "0x12", signature: `0x${"1".repeat(130)}` })).text, /unknown or expired/);
+});
+test("shows the status of a transaction, and a node failure stays an error", async () => {
+  const { answers: a } = payment(), status = async (x: Record<string, unknown>) => { const n = await node({ ...a, eth_blockNumber: "0x5", ...x }); try { return await (await open(n.url)).call("payment_status", { tx: TX }); } finally { n.close(); } };
+  assert.deepEqual((await status({})).data, { tx: TX, status: "success", block: 1, confirmations: 5 });
+  assert.equal((await status({ eth_getTransactionReceipt: { ...a.eth_getTransactionReceipt, status: "0x0" } })).data.status, "failed");
+  assert.equal((await status({ eth_getTransactionReceipt: null })).data.status, "pending");
+  assert.equal((await status({ eth_getTransactionReceipt: null, eth_getTransactionByHash: null })).data.status, "not_found");
+  assert.ok((await status({ eth_getTransactionReceipt: undefined })).error);
 });

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0
+
+Adds `payment_status`. It shows if a transaction is pending, successful, failed or not found, and its confirmations.
+
 ## v0.3.0
 
 Adds `prepare_usdg_payment` and `finish_usdg_payment`. The sender signs one exact transfer in their own wallet. The server refuses a signature from a different address.
