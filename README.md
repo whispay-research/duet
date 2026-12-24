@@ -15,7 +15,7 @@ Add this to the MCP settings of your client:
   "mcpServers": {
     "whispay": {
       "command": "npx",
-      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.5.0/whispay-duet-0.5.0.tgz"]
+      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.6.0/whispay-duet-0.6.0.tgz"]
     }
   }
 }
@@ -28,6 +28,7 @@ Add this to the MCP settings of your client:
 | `check_address` | Shows what an address shows to everyone |
 | `find_whispay_address` | Reads the Whispay address of a 0x address from the ERC-6538 registry |
 | `prepare_eth_payment` | Builds an unsigned private ETH payment |
+| `prepare_eth_batch` | Builds one unsigned transaction with private ETH payments to 20 receivers at most |
 | `prepare_usdg_payment` | Builds the data that the sender signs for a private USDG payment |
 | `finish_usdg_payment` | Checks that signature and builds the unsigned transaction |
 | `make_payment_request` | Makes a payment request link |
@@ -41,7 +42,7 @@ Add this to the MCP settings of your client:
 
 - `WHISPAY_RPC_URL`: your own node. The default is a public node.
 - `WHISPAY_INDEX`: a different payment index. The default is `https://dapp.whispay.xyz`.
-- `WHISPAY_MAX_ETH` and `WHISPAY_MAX_USDG`: the largest amount that the server prepares in one call. There is no limit by default. The agent cannot change a limit, but it can prepare more than one payment.
+- `WHISPAY_MAX_ETH` and `WHISPAY_MAX_USDG`: the largest amount that the server prepares in one call. There is no limit by default. For a batch, the limit applies to the total. The agent cannot change a limit, but it can prepare more than one payment.
 
 ## Limits
 

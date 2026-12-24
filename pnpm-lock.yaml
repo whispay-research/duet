@@ -173,11 +173,11 @@ importers:
         specifier: 2.58.14
         version: 2.58.14(typescript@5.9.3)(zod@4.6.7)
       whispay-aria:
-        specifier: https://github.com/whispay-research/aria/releases/download/v0.1.0/whispay-aria-0.1.0.tgz
-        version: https://github.com/whispay-research/aria/releases/download/v0.1.0/whispay-aria-0.1.0.tgz(typescript@5.9.3)(zod@4.6.7)
+        specifier: https://github.com/whispay-research/aria/releases/download/v0.6.0/whispay-aria-0.6.0.tgz
+        version: https://github.com/whispay-research/aria/releases/download/v0.6.0/whispay-aria-0.6.0.tgz(typescript@5.9.3)(zod@4.6.7)
       whispay-canon:
-        specifier: https://github.com/whispay-research/canon/releases/download/v0.1.0/whispay-canon-0.1.0.tgz
-        version: https://github.com/whispay-research/canon/releases/download/v0.1.0/whispay-canon-0.1.0.tgz(typescript@5.9.3)(zod@4.6.7)
+        specifier: https://github.com/whispay-research/canon/releases/download/v0.6.0/whispay-canon-0.6.0.tgz
+        version: https://github.com/whispay-research/canon/releases/download/v0.6.0/whispay-canon-0.6.0.tgz(typescript@5.9.3)(zod@4.6.7)
       whispay-nocturne:
         specifier: https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz
         version: https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz(typescript@5.9.3)(zod@4.6.7)
@@ -648,22 +648,17 @@ packages:
     engines: {node: '>= 8'}
     hasBin: true
 
-  whispay-aria@https://github.com/whispay-research/aria/releases/download/v0.1.0/whispay-aria-0.1.0.tgz:
-    resolution: {integrity: sha512-VYmK9Azf2WQniH/OW6Oqnc+geL0Xmzb5mkc8KtyjAcrzgn5BA7hOOXn2xL063f3mYcsZ52WekYsthjQYHJHHKw==, tarball: https://github.com/whispay-research/aria/releases/download/v0.1.0/whispay-aria-0.1.0.tgz}
-    version: 0.1.0
+  whispay-aria@https://github.com/whispay-research/aria/releases/download/v0.6.0/whispay-aria-0.6.0.tgz:
+    resolution: {integrity: sha512-bC8m5bH2f6ysIMjcMswi/gzny79P8L8awoa8lMNpzbqVR79N5ejAIfrbt34dlU0SvNr65FqWqPqo1J7G8glyJw==, tarball: https://github.com/whispay-research/aria/releases/download/v0.6.0/whispay-aria-0.6.0.tgz}
+    version: 0.6.0
     engines: {node: '>=22.18'}
     hasBin: true
 
-  whispay-canon@https://github.com/whispay-research/canon/releases/download/v0.1.0/whispay-canon-0.1.0.tgz:
-    resolution: {integrity: sha512-8PArBlh8HvfgjgS5YOZw8In5jTD78iaG7mPMRRhDfN7nbg/y+J+gjLnaeqRPIm9AUOSw0m2+anE62Uf0HGvqWw==, tarball: https://github.com/whispay-research/canon/releases/download/v0.1.0/whispay-canon-0.1.0.tgz}
-    version: 0.1.0
+  whispay-canon@https://github.com/whispay-research/canon/releases/download/v0.6.0/whispay-canon-0.6.0.tgz:
+    resolution: {integrity: sha512-YSHey9cUzzgs/HxnMoeu22+2U2j9VgbKuwBC/KnMrsZ5e/nVwYkcW1P118EIcqV6g7wr/Keqz+mKbEPXLd8dLw==, tarball: https://github.com/whispay-research/canon/releases/download/v0.6.0/whispay-canon-0.6.0.tgz}
+    version: 0.6.0
     engines: {node: '>=22.18'}
     hasBin: true
-
-  whispay-nocturne@https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz:
-    resolution: {integrity: sha512-3GrGOnvabHXkjJLMOj3vPJJ89l4octWKeRz5I6b+o7Bds9xVbQkJWJJpHgJ4hMY8fVjpkTripiYSy5e8QUELNQ==, tarball: https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz}
-    version: 0.1.0
-    engines: {node: '>=22.18'}
 
   whispay-nocturne@https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz:
     resolution: {integrity: sha512-1Cm+nJFmJ7MXedamDybdLVOG/Fm6Q3Og8Xmhr4AgiTInSkWxo94Bd9KuRVu3ikl7qjXoJ5yXrgZsK+59199tGQ==, tarball: https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz}
@@ -1179,7 +1174,7 @@ snapshots:
     dependencies:
       isexe: 2.0.0
 
-  whispay-aria@https://github.com/whispay-research/aria/releases/download/v0.1.0/whispay-aria-0.1.0.tgz(typescript@5.9.3)(zod@4.6.7):
+  whispay-aria@https://github.com/whispay-research/aria/releases/download/v0.6.0/whispay-aria-0.6.0.tgz(typescript@5.9.3)(zod@4.6.7):
     dependencies:
       viem: 2.58.14(typescript@5.9.3)(zod@4.6.7)
     transitivePeerDependencies:
@@ -1190,25 +1185,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  whispay-canon@https://github.com/whispay-research/canon/releases/download/v0.1.0/whispay-canon-0.1.0.tgz(typescript@5.9.3)(zod@4.6.7):
+  whispay-canon@https://github.com/whispay-research/canon/releases/download/v0.6.0/whispay-canon-0.6.0.tgz(typescript@5.9.3)(zod@4.6.7):
     dependencies:
       viem: 2.58.14(typescript@5.9.3)(zod@4.6.7)
-      whispay-nocturne: https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz(typescript@5.9.3)(zod@4.6.7)
-    transitivePeerDependencies:
-      - bufferutil
-      - fastslhdsa
-      - mppx
-      - typescript
-      - utf-8-validate
-      - zod
-
-  whispay-nocturne@https://github.com/whispay-research/nocturne/releases/download/v0.1.0/whispay-nocturne-0.1.0.tgz(typescript@5.9.3)(zod@4.6.7):
-    dependencies:
-      '@noble/ciphers': 2.5.0
-      '@noble/curves': 2.5.2
-      '@noble/hashes': 2.5.1
-      '@noble/post-quantum': 0.8.1
-      viem: 2.58.14(typescript@5.9.3)(zod@4.6.7)
+      whispay-nocturne: https://github.com/whispay-research/nocturne/releases/download/v0.6.0/whispay-nocturne-0.6.0.tgz(typescript@5.9.3)(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
       - fastslhdsa

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.0
+
+Adds `prepare_eth_batch`. The limit applies to the total. Updates whispay-canon and whispay-aria to v0.6.0.
+
 ## v0.5.0
 
 Adds `WHISPAY_MAX_ETH` and `WHISPAY_MAX_USDG`. The server refuses to prepare a larger amount. A wrong limit stops the server.

@@ -17,7 +17,7 @@ const open = async (url: string, limits?: Limits) => {
 
 test("no tool asks for a key, and only one tool writes", async () => {
   const { c } = await open("http://127.0.0.1:1"), { tools } = await c.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["add_to_index", "check_address", "find_whispay_address", "finish_usdg_payment", "make_payment_request", "payment_status", "prepare_eth_payment", "prepare_usdg_payment", "read_payment", "read_payment_request", "verify_proof"]);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["add_to_index", "check_address", "find_whispay_address", "finish_usdg_payment", "make_payment_request", "payment_status", "prepare_eth_batch", "prepare_eth_payment", "prepare_usdg_payment", "read_payment", "read_payment_request", "verify_proof"]);
   assert.deepEqual(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name), ["add_to_index"]);
   assert.doesNotMatch(JSON.stringify(tools.map((t) => t.inputSchema)), /key|seed|secret/i);
 });
@@ -69,4 +69,10 @@ test("an amount above the limit is refused, and a wrong limit stops the server",
   assert.ok(!(await call("prepare_eth_payment", { to, amount: "0.05" })).error); assert.match((await call("prepare_eth_payment", { to, amount: "0.050000000000000001" })).text, /limit of 0.05 ETH/);
   assert.ok(!(await call("prepare_usdg_payment", { from, to, amount: "100" })).error); assert.match((await call("prepare_usdg_payment", { from, to, amount: "100.000001" })).text, /limit of 100 USDG/);
   for (const bad of ["", "ten", "-1", "1e3", "0.0000001"]) assert.throws(() => server("http://127.0.0.1:1", "", { USDG: bad }), /limit is not/, bad);
+});
+test("a batch holds each payment, and the limit applies to the total", async () => {
+  const { call } = await open("http://127.0.0.1:1", { ETH: "0.05" }), to = me.address, r = (await call("prepare_eth_batch", { payments: [{ to, amount: "0.02" }, { to, amount: "0.03", memo: "Two" }] })).data;
+  assert.equal(BigInt(r.transaction.value), 5n * 10n ** 16n); assert.equal(r.total, "0.05 ETH"); assert.equal(new Set(r.payments.map((p: any) => p.oneTimeAddress)).size, 2);
+  assert.match((await call("prepare_eth_batch", { payments: [{ to, amount: "0.03" }, { to, amount: "0.03" }] })).text, /limit of 0.05 ETH/);
+  assert.ok((await call("prepare_eth_batch", { payments: [] })).error); assert.ok((await call("prepare_eth_batch", { payments: [{ to, amount: "0.01" }, { to: "whisp1abc", amount: "0.01" }] })).error);
 });
