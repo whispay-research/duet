@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.0
+
+Adds `prepare_usdg_payment` and `finish_usdg_payment`. The sender signs one exact transfer in their own wallet. The server refuses a signature from a different address.
+
 ## v0.2.0
 
 Adds `make_payment_request` and `read_payment_request`. Updates whispay-nocturne to v0.6.0.

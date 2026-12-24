@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { encodeAbiParameters, type Hex } from "viem";
-import { MULTICALL3, prove, unseal } from "whispay-nocturne";
+import { decodeFunctionData, encodeAbiParameters, type Hex } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { abi, MULTICALL3, prove, unseal } from "whispay-nocturne";
 import { server } from "../src/server.ts";
 import { node } from "./node.ts";
 import { me, payment, TX } from "./payment.ts";
@@ -16,7 +17,7 @@ const open = async (url: string) => {
 
 test("no tool asks for a key, and only one tool writes", async () => {
   const { c } = await open("http://127.0.0.1:1"), { tools } = await c.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["add_to_index", "check_address", "find_whispay_address", "make_payment_request", "prepare_eth_payment", "read_payment", "read_payment_request", "verify_proof"]);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["add_to_index", "check_address", "find_whispay_address", "finish_usdg_payment", "make_payment_request", "prepare_eth_payment", "prepare_usdg_payment", "read_payment", "read_payment_request", "verify_proof"]);
   assert.deepEqual(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name), ["add_to_index"]);
   assert.doesNotMatch(JSON.stringify(tools.map((t) => t.inputSchema)), /key|seed|secret/i);
 });
@@ -43,4 +44,15 @@ test("a payment request gives the same values back", async () => {
   const { link } = (await call("make_payment_request", r)).data;
   assert.deepEqual((await call("read_payment_request", { link })).data, r);
   assert.ok((await call("make_payment_request", { address: me.address, amount: "1" })).error); assert.ok((await call("read_payment_request", { link: "https://example.com" })).error);
+});
+test("a USDG payment needs the signature of the sender", async () => {
+  const { call } = await open("http://127.0.0.1:1"), alice = privateKeyToAccount(`0x${"22".repeat(32)}`), eve = privateKeyToAccount(`0x${"33".repeat(32)}`);
+  const step = (await call("prepare_usdg_payment", { from: alice.address, to: me.address, amount: "25.5", memo: "Rent" })).data;
+  assert.equal(step.typedData.message.value, "25500000"); assert.equal(step.typedData.message.to, step.oneTimeAddress);
+  assert.match((await call("finish_usdg_payment", { id: step.id, signature: await eve.signTypedData(step.typedData) })).text, /not from the address/);
+  const { transaction: t } = (await call("finish_usdg_payment", { id: step.id, signature: await alice.signTypedData(step.typedData) })).data;
+  assert.equal(t.to, MULTICALL3); assert.equal(BigInt(t.value), 20_000_000_000_000n);
+  const [calls] = decodeFunctionData({ abi, data: t.data }).args as unknown as [{ callData: Hex }[]], pay = decodeFunctionData({ abi, data: calls[0].callData });
+  assert.equal(pay.functionName, "transferWithAuthorization"); assert.deepEqual(pay.args!.slice(0, 3), [alice.address, step.oneTimeAddress, 25_500_000n]);
+  assert.match((await call("finish_usdg_payment", { id: "0x12", signature: `0x${"1".repeat(130)}` })).text, /unknown or expired/);
 });

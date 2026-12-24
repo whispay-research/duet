@@ -15,7 +15,7 @@ Add this to the MCP settings of your client:
   "mcpServers": {
     "whispay": {
       "command": "npx",
-      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.2.0/whispay-duet-0.2.0.tgz"]
+      "args": ["-y", "https://github.com/whispay-research/duet/releases/download/v0.3.0/whispay-duet-0.3.0.tgz"]
     }
   }
 }
@@ -28,6 +28,8 @@ Add this to the MCP settings of your client:
 | `check_address` | Shows what an address shows to everyone |
 | `find_whispay_address` | Reads the Whispay address of a 0x address from the ERC-6538 registry |
 | `prepare_eth_payment` | Builds an unsigned private ETH payment |
+| `prepare_usdg_payment` | Builds the data that the sender signs for a private USDG payment |
+| `finish_usdg_payment` | Checks that signature and builds the unsigned transaction |
 | `make_payment_request` | Makes a payment request link |
 | `read_payment_request` | Reads a payment request link |
 | `read_payment` | Lists the Whispay payments in one transaction. The memo stays sealed |
@@ -42,7 +44,8 @@ Add this to the MCP settings of your client:
 ## Limits
 
 - The sender, the amount and the asset are public on the chain.
-- The server prepares ETH payments only. A USDG payment needs a second signature. Use [nocturne](https://github.com/whispay-research/nocturne) or the app for USDG.
+- A USDG payment needs two steps in the wallet: one signature and one transaction. The signature works for 30 minutes and for one exact transfer. The sender must be a wallet with its own key, not a contract wallet.
+- The server keeps a USDG payment in memory only. After a restart, prepare the payment again.
 - The agent and its model provider can read the memo and the receiver that you type.
 - A memo is text from the sender. Do not let an agent follow instructions in it.
 
